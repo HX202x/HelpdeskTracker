@@ -1,0 +1,77 @@
+@page
+@model IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helpdesk Tracker</title>
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<main>
+<h1>Helpdesk Tracker</h1>
+<section>
+<h2>New ticket</h2>
+<form method="post" asp-page-handler="Create">
+    <div asp-validation-summary="All" role="alert"></div>
+    <label asp-for="Input.Title"></label>
+    <input asp-for="Input.Title" maxlength="120" required>
+    <label asp-for="Input.Description"></label>
+    <textarea asp-for="Input.Description" maxlength="2000" rows="3" required></textarea>
+    <label asp-for="Input.Priority"></label>
+    <select asp-for="Input.Priority" asp-items="Html.GetEnumSelectList<Priority>()"></select>
+    <button>Create ticket</button>
+</form>
+</section>
+<section>
+<h2>Tickets</h2>
+<form method="get" class="inline">
+    <label asp-for="Status"></label>
+    <select asp-for="Status" asp-items="Html.GetEnumSelectList<TicketStatus>()">
+        <option value="">All statuses</option>
+    </select>
+    <button>Filter</button>
+</form>
+@if (Model.Tickets.Count == 0)
+{
+    <p>No tickets match this view.</p>
+}
+@foreach (var ticket in Model.Tickets)
+{
+    <article>
+        <h3>#@ticket.Id �� @ticket.Title</h3>
+        <p>@(ticket.Status == TicketStatus.InProgress ? "In progress" : ticket.Status.ToString()) �� @ticket.Priority priority</p>
+        <p class="details">@ticket.Description</p>
+        @if (ticket.Assignee is not null)
+        {
+            <p>Assigned to @ticket.Assignee</p>
+        }
+        @if (ticket.Status == TicketStatus.Open)
+        {
+            <form method="post" asp-page-handler="Assign" asp-route-id="@ticket.Id" class="inline">
+                <label for="assignee-@ticket.Id">Assignee</label>
+                <input id="assignee-@ticket.Id" name="assignee" maxlength="80" required>
+                <button>Assign</button>
+            </form>
+        }
+        @if (ticket.Status == TicketStatus.InProgress)
+        {
+            <form method="post" asp-page-handler="Resolve" asp-route-id="@ticket.Id" class="inline">
+                <label for="resolution-@ticket.Id">Resolution note</label>
+                <input id="resolution-@ticket.Id" name="resolution" maxlength="1000" required>
+                <button>Resolve</button>
+            </form>
+        }
+        @if (ticket.Resolution is not null)
+        {
+            <p class="details"><strong>Resolution</strong> @ticket.Resolution</p>
+        }
+    </article>
+}
+</section>
+</main>
+</body>
+</html>
+

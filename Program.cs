@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
-var connection = builder.Configuration.GetConnectionString("Helpdesk")
-    ?? throw new InvalidOperationException("Set the Helpdesk connection string.");
-builder.Services.AddDbContext<HelpdeskDb>(options => options.UseSqlServer(connection));
+builder.Services.AddDbContext<HelpdeskDb>((services, options) =>
+{
+    var connection = services.GetRequiredService<IConfiguration>().GetConnectionString("Helpdesk")
+        ?? throw new InvalidOperationException("Set the Helpdesk connection string.");
+    options.UseSqlServer(connection);
+});
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
@@ -15,3 +18,4 @@ using (var scope = app.Services.CreateScope())
 }
 app.Run();
 
+public partial class Program { }

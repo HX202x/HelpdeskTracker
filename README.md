@@ -25,7 +25,19 @@ Run this demo locally with fictional data. It has no sign-in or role-based acces
 ## Run the unit tests
 
 ```powershell
-dotnet test tests/HelpdeskTracker.Tests.csproj
+dotnet test tests/HelpdeskTracker.Tests.csproj --filter 'Category!=Integration'
 ```
 
 The tests cover ticket assignment, resolution, and invalid transitions. They run without SQL Server.
+
+## Run the SQL Server integration test
+
+Start SQL Server LocalDB and run this from the repository root:
+
+```powershell
+dotnet test tests/HelpdeskTracker.Tests.csproj --filter 'Category=Integration'
+```
+
+The test submits a ticket over HTTP, restarts the application host, and confirms that the ticket is still in the page and the database. It creates a unique test database and removes it when finished. To use a different SQL Server instance, set the `HELPDESK_TEST_SQL` environment variable to a connection string for an account authorized to create and drop test databases.
+
+The Azure pipeline runs the unit tests on its hosted agent.

@@ -9,6 +9,6 @@ steps:
     inputs:
       packageType: sdk
       version: '10.0.x'
-  - script: dotnet test tests/HelpdeskTracker.Tests.csproj --configuration Release
+  - script: dotnet test tests/HelpdeskTracker.Tests.csproj --configuration Release --filter "Category!=Integration"
     displayName: Build and run unit tests
 

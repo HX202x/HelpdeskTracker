@@ -30,33 +30,22 @@ public sealed class IndexModel(HelpdeskDb db) : PageModel
     }
 
     public Task<IActionResult> OnPostAssignAsync(int id, string? assignee) =>
-        UpdateAsync(id, TicketStatus.Open, assignee, 80);
+        UpdateAsync(id, ticket => ticket.TryAssign(assignee));
 
     public Task<IActionResult> OnPostResolveAsync(int id, string? resolution) =>
-        UpdateAsync(id, TicketStatus.InProgress, resolution, 1000);
+        UpdateAsync(id, ticket => ticket.TryResolve(resolution));
 
-    private async Task<IActionResult> UpdateAsync(int id, TicketStatus expected, string? value, int limit)
+    private async Task<IActionResult> UpdateAsync(int id, Func<Ticket, bool> applyChange)
     {
         var ticket = await db.Tickets.FindAsync(id);
         if (ticket is null)
             return NotFound();
 
-        if (ticket.Status != expected || string.IsNullOrWhiteSpace(value) || value.Trim().Length > limit)
+        if (!applyChange(ticket))
         {
             ModelState.AddModelError(string.Empty, "Check the ticket status and enter a valid value.");
             await LoadAsync();
             return Page();
-        }
-
-        if (expected == TicketStatus.Open)
-        {
-            ticket.Assignee = value.Trim();
-            ticket.Status = TicketStatus.InProgress;
-        }
-        else
-        {
-            ticket.Resolution = value.Trim();
-            ticket.Status = TicketStatus.Resolved;
         }
 
         try

@@ -22,3 +22,10 @@ Open http://localhost:5055. The example uses Windows SQL Server LocalDB. For ano
 
 Run this demo locally with fictional data. It has no sign-in or role-based access.
 
+## Run the unit tests
+
+```powershell
+dotnet test tests/HelpdeskTracker.Tests.csproj
+```
+
+The tests cover ticket assignment, resolution, and invalid transitions. They run without SQL Server.

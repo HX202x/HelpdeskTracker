@@ -9,6 +9,6 @@ steps:
     inputs:
       packageType: sdk
       version: '10.0.x'
-  - script: dotnet build --configuration Release
-    displayName: Build Helpdesk Tracker
+  - script: dotnet test tests/HelpdeskTracker.Tests.csproj --configuration Release
+    displayName: Build and run unit tests
 

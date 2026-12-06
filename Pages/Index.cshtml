@@ -41,8 +41,8 @@
 @foreach (var ticket in Model.Tickets)
 {
     <article>
-        <h3>#@ticket.Id �� @ticket.Title</h3>
-        <p>@(ticket.Status == TicketStatus.InProgress ? "In progress" : ticket.Status.ToString()) �� @ticket.Priority priority</p>
+        <h3>#@ticket.Id - @ticket.Title</h3>
+        <p>@(ticket.Status == TicketStatus.InProgress ? "In progress" : ticket.Status.ToString()) - @ticket.Priority priority</p>
         <p class="details">@ticket.Description</p>
         @if (ticket.Assignee is not null)
         {

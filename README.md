@@ -15,7 +15,7 @@ Open http://localhost:5055. The example uses Windows SQL Server LocalDB. For ano
 
 ## Demo
 
-1. Create a high-priority ticket titled ��VPN connection fails.��
+1. Create a high-priority ticket titled "VPN connection fails."
 2. Assign it to Alex. Its status changes to In progress.
 3. Resolve it with a short resolution note.
 4. Filter by Resolved and confirm that the ticket is still visible after restarting the app.

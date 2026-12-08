@@ -3,7 +3,15 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<HelpdeskDb>((services, options) =>
 {
-    var connection = services.GetRequiredService<IConfiguration>().GetConnectionString("Helpdesk")
+    var configuration = services.GetRequiredService<IConfiguration>();
+    if (configuration.GetValue<bool>("Demo:UseSqlite"))
+    {
+        var path = Path.Combine(Path.GetTempPath(), "helpdesk-render-demo.db");
+        options.UseSqlite(new Microsoft.Data.Sqlite.SqliteConnectionStringBuilder { DataSource = path }.ToString());
+        return;
+    }
+
+    var connection = configuration.GetConnectionString("Helpdesk")
         ?? throw new InvalidOperationException("Set the Helpdesk connection string.");
     options.UseSqlServer(connection);
 });

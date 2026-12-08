@@ -54,3 +54,7 @@ The application has no sign-in of its own. Enable App Service authentication or 
 - [Configure Azure deployment with OpenID Connect](https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=openid)
 - [Configure App Service application settings](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
 - [Find App Service outbound IP addresses](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips)
+
+## Run the free Render demo
+
+Create a Render Web Service from this public repository, using the Docker runtime and the Free instance type. Set `Demo__UseSqlite=true` in the service environment. The container listens on port 10000. Use fictional tickets only. Demo data is shared across visitors and can reset when the service restarts or redeploys.

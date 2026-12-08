@@ -40,5 +40,25 @@ public sealed class Ticket
 public sealed class HelpdeskDb(DbContextOptions<HelpdeskDb> options) : DbContext(options)
 {
     public DbSet<Ticket> Tickets => Set<Ticket>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        if (Database.IsSqlite())
+            modelBuilder.Entity<Ticket>().Property(ticket => ticket.Version).ValueGeneratedNever();
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        if (Database.IsSqlite())
+        {
+            foreach (var entry in ChangeTracker.Entries<Ticket>()
+                .Where(entry => entry.State is EntityState.Added or EntityState.Modified))
+            {
+                entry.Entity.Version = Guid.NewGuid().ToByteArray();
+            }
+        }
+
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 }
 

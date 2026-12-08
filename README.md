@@ -41,3 +41,16 @@ dotnet test tests/HelpdeskTracker.Tests.csproj --filter 'Category=Integration'
 The test submits a ticket over HTTP, restarts the application host, and confirms that the ticket is still in the page and the database. It creates a unique test database and removes it when finished. To use a different SQL Server instance, set the `HELPDESK_TEST_SQL` environment variable to a connection string for an account authorized to create and drop test databases.
 
 The Azure pipeline runs the unit tests on its hosted agent.
+
+## Deploy the demo to Azure
+
+1. Create a Linux Azure App Service with the .NET 10 runtime and a dedicated, empty Azure SQL Database. Review the selected plans before creating resources, as Azure can charge for them.
+2. In App Service, set the application setting `ConnectionStrings__Helpdesk` to the Azure SQL connection string. Use an account that can create tables in the demo database and read and write its data. Keep credentials in App Service settings. If using the SQL server's public endpoint, configure firewall rules for your app's outbound IP addresses.
+3. In GitHub, create an environment named `azure-demo` and set its variable `AZURE_WEBAPP_NAME` to the App Service resource name. Configure an Azure deployment identity with a federated credential for this repository's `azure-demo` environment and permission to deploy to the web app. Put its identifiers in the environment secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID`.
+4. In GitHub Actions, run **Deploy to Azure App Service** from `main`. Open the App Service URL, create a fictional ticket, restart the App Service, and check that the ticket is still in the list.
+
+The application has no sign-in of its own. Enable App Service authentication or restrict access to the demo before making it available online. Use fictional data.
+
+- [Configure Azure deployment with OpenID Connect](https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=openid)
+- [Configure App Service application settings](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
+- [Find App Service outbound IP addresses](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips)

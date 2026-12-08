@@ -1,62 +1,62 @@
 # Helpdesk Tracker
 
-[Open the live demo on Render](https://helpdesk-tracker.onrender.com/)
+[Live-Demo auf Render öffnen](https://helpdesk-tracker.onrender.com/)
 
-An ASP.NET Core Razor Pages demo for logging and resolving internal support tickets. It uses C#, EF Core and SQL Server.
+Eine Demo-Anwendung mit ASP.NET Core Razor Pages zum Erfassen und Bearbeiten interner Support-Tickets. Sie verwendet C#, Entity Framework Core und SQL Server.
 
-## Run locally
+## Lokal starten
 
-Install the .NET 10 SDK and start a local SQL Server instance. Set the connection string in PowerShell, then run the app from this directory.
+Installiere das .NET 10 SDK und starte eine lokale SQL-Server-Instanz. Setze die Verbindungszeichenfolge in PowerShell und starte die Anwendung aus diesem Verzeichnis.
 
 ```powershell
 $env:ConnectionStrings__Helpdesk = 'Server=(localdb)\MSSQLLocalDB;Database=HelpdeskTrackerDemo;Integrated Security=true;TrustServerCertificate=true'
 dotnet run --no-launch-profile --urls http://localhost:5055
 ```
 
-Open http://localhost:5055. The example uses Windows SQL Server LocalDB. For another SQL Server instance, supply its connection string through the same environment variable. The app creates the schema on first launch using EF Core EnsureCreated, so use a dedicated demo database.
+Öffne http://localhost:5055. Das Beispiel verwendet SQL Server LocalDB unter Windows. Für eine andere SQL-Server-Instanz kannst du deren Verbindungszeichenfolge über dieselbe Umgebungsvariable setzen. Beim ersten Start legt die Anwendung das Schema mit `EnsureCreated` von EF Core an. Verwende dafür eine eigene Demo-Datenbank.
 
-## Demo
+## Demo-Ablauf
 
-1. Create a high-priority ticket titled "VPN connection fails."
-2. Assign it to Alex. Its status changes to In progress.
-3. Resolve it with a short resolution note.
-4. Filter by Resolved and confirm that the ticket is still visible after restarting the app.
+1. Erstelle ein Ticket mit dem Titel „VPN-Verbindung schlägt fehl“ und wähle die Priorität **High**.
+2. Weise es Alex zu. Der Status wechselt zu **In progress**.
+3. Schließe das Ticket mit einer kurzen Lösungsnotiz ab.
+4. Filtere nach **Resolved** und prüfe beim lokalen Start mit SQL Server, ob das Ticket nach einem Neustart weiterhin angezeigt wird.
 
-Run this demo locally with fictional data. It has no sign-in or role-based access.
+Verwende für die Demo fiktive Daten. Die Anwendung verfügt über keine eigene Anmeldung oder rollenbasierte Zugriffskontrolle.
 
-## Run the unit tests
+## Unit-Tests ausführen
 
 ```powershell
 dotnet test tests/HelpdeskTracker.Tests.csproj --filter 'Category!=Integration'
 ```
 
-The tests cover ticket assignment, resolution, and invalid transitions. They run without SQL Server.
+Die Tests prüfen die Ticketzuweisung, das Abschließen von Tickets und unzulässige Statuswechsel. Sie benötigen keinen SQL Server.
 
-## Run the SQL Server integration test
+## SQL-Server-Integrationstest ausführen
 
-Start SQL Server LocalDB and run this from the repository root:
+Starte SQL Server LocalDB und führe den folgenden Befehl im Hauptverzeichnis des Repositorys aus.
 
 ```powershell
 dotnet test tests/HelpdeskTracker.Tests.csproj --filter 'Category=Integration'
 ```
 
-The test submits a ticket over HTTP, restarts the application host, and confirms that the ticket is still in the page and the database. It creates a unique test database and removes it when finished. To use a different SQL Server instance, set the `HELPDESK_TEST_SQL` environment variable to a connection string for an account authorized to create and drop test databases.
+Der Test legt per HTTP ein Ticket an, startet die Anwendung neu und prüft, ob das Ticket weiterhin auf der Seite angezeigt wird und in der Datenbank vorhanden ist. Er erstellt dafür eine eigene Testdatenbank und löscht sie am Ende. Setze für eine andere SQL-Server-Instanz die Umgebungsvariable `HELPDESK_TEST_SQL` auf die Verbindungszeichenfolge eines Kontos, das Testdatenbanken erstellen und löschen darf.
 
-The Azure pipeline runs the unit tests on its hosted agent.
+Azure Pipelines führt die Unit-Tests auf einem gehosteten Agent aus.
 
-## Deploy the demo to Azure
+## Demo auf Azure bereitstellen
 
-1. Create a Linux Azure App Service with the .NET 10 runtime and a dedicated, empty Azure SQL Database. Review the selected plans before creating resources, as Azure can charge for them.
-2. In App Service, set the application setting `ConnectionStrings__Helpdesk` to the Azure SQL connection string. Use an account that can create tables in the demo database and read and write its data. Keep credentials in App Service settings. If using the SQL server's public endpoint, configure firewall rules for your app's outbound IP addresses.
-3. In GitHub, create an environment named `azure-demo` and set its variable `AZURE_WEBAPP_NAME` to the App Service resource name. Configure an Azure deployment identity with a federated credential for this repository's `azure-demo` environment and permission to deploy to the web app. Put its identifiers in the environment secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_SUBSCRIPTION_ID`.
-4. In GitHub Actions, run **Deploy to Azure App Service** from `main`. Open the App Service URL, create a fictional ticket, restart the App Service, and check that the ticket is still in the list.
+1. Erstelle eine Web-App in Azure App Service unter Linux mit der .NET 10-Laufzeit und eine separate, leere Azure SQL-Datenbank. Prüfe vor dem Erstellen die gewählten Tarife, da Kosten anfallen können.
+2. Hinterlege die Azure SQL-Verbindungszeichenfolge in App Service unter `ConnectionStrings__Helpdesk`. Verwende ein Konto, das in der Demo-Datenbank Tabellen erstellen sowie Daten lesen und schreiben darf. Speichere die Anmeldedaten in den Anwendungseinstellungen von App Service. Wenn du den öffentlichen Endpunkt des SQL-Servers verwendest, erlaube in der Firewall die ausgehenden IP-Adressen der Web-App.
+3. Erstelle in GitHub die Umgebung `azure-demo`. Setze die Variable `AZURE_WEBAPP_NAME` auf den Namen der App-Service-Ressource. Richte eine Azure-Identität mit Bereitstellungsrechten für die Web-App und einem Verbundnachweis für die GitHub-Umgebung `azure-demo` ein. Hinterlege die zugehörigen Kennungen als Umgebungsgeheimnisse `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` und `AZURE_SUBSCRIPTION_ID`.
+4. Starte in GitHub Actions den Workflow **Deploy to Azure App Service** für `main`. Öffne die URL des App Service, erstelle ein fiktives Ticket und prüfe nach einem Neustart, ob es weiterhin in der Liste steht.
 
-The application has no sign-in of its own. Enable App Service authentication or restrict access to the demo before making it available online. Use fictional data.
+Aktiviere vor der Online-Bereitstellung die Authentifizierung in App Service oder beschränke den Zugriff auf die Demo. Verwende fiktive Daten.
 
-- [Configure Azure deployment with OpenID Connect](https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=openid)
-- [Configure App Service application settings](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
-- [Find App Service outbound IP addresses](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips)
+- [Azure-Bereitstellung mit OpenID Connect konfigurieren](https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=openid)
+- [Anwendungseinstellungen in App Service konfigurieren](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
+- [Ausgehende IP-Adressen von App Service ermitteln](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips)
 
-## Run the free Render demo
+## Kostenlose Render-Demo bereitstellen
 
-Create a Render Web Service from this public repository, using the Docker runtime and the Free instance type. Set `Demo__UseSqlite=true` in the service environment. The container listens on port 10000. Use fictional tickets only. Demo data is shared across visitors and can reset when the service restarts or redeploys.
+Erstelle in Render einen Web Service aus diesem öffentlichen Repository. Wähle Docker als Laufzeit und **Free** als Instanztyp. Setze in der Dienstumgebung `Demo__UseSqlite=true`. Der Container lauscht auf Port 10000. Alle Besucher teilen sich dieselben Demo-Daten. Bei einem Neustart oder einer erneuten Bereitstellung können die Daten verloren gehen. Verwende ausschließlich fiktive Tickets.

@@ -1,5 +1,7 @@
 # Helpdesk Tracker
 
+[Open the live demo on Render](https://helpdesk-tracker.onrender.com/)
+
 An ASP.NET Core Razor Pages demo for logging and resolving internal support tickets. It uses C#, EF Core and SQL Server.
 
 ## Run locally

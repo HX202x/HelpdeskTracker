@@ -44,19 +44,3 @@ Der Test legt per HTTP ein Ticket an, startet die Anwendung neu und prüft, ob d
 
 Azure Pipelines führt die Unit-Tests auf einem gehosteten Agent aus.
 
-## Demo auf Azure bereitstellen
-
-1. Erstelle eine Web-App in Azure App Service unter Linux mit der .NET 10-Laufzeit und eine separate, leere Azure SQL-Datenbank. Prüfe vor dem Erstellen die gewählten Tarife, da Kosten anfallen können.
-2. Hinterlege die Azure SQL-Verbindungszeichenfolge in App Service unter `ConnectionStrings__Helpdesk`. Verwende ein Konto, das in der Demo-Datenbank Tabellen erstellen sowie Daten lesen und schreiben darf. Speichere die Anmeldedaten in den Anwendungseinstellungen von App Service. Wenn du den öffentlichen Endpunkt des SQL-Servers verwendest, erlaube in der Firewall die ausgehenden IP-Adressen der Web-App.
-3. Erstelle in GitHub die Umgebung `azure-demo`. Setze die Variable `AZURE_WEBAPP_NAME` auf den Namen der App-Service-Ressource. Richte eine Azure-Identität mit Bereitstellungsrechten für die Web-App und einem Verbundnachweis für die GitHub-Umgebung `azure-demo` ein. Hinterlege die zugehörigen Kennungen als Umgebungsgeheimnisse `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` und `AZURE_SUBSCRIPTION_ID`.
-4. Starte in GitHub Actions den Workflow **Deploy to Azure App Service** für `main`. Öffne die URL des App Service, erstelle ein fiktives Ticket und prüfe nach einem Neustart, ob es weiterhin in der Liste steht.
-
-Aktiviere vor der Online-Bereitstellung die Authentifizierung in App Service oder beschränke den Zugriff auf die Demo. Verwende fiktive Daten.
-
-- [Azure-Bereitstellung mit OpenID Connect konfigurieren](https://learn.microsoft.com/en-us/azure/app-service/deploy-github-actions?tabs=openid)
-- [Anwendungseinstellungen in App Service konfigurieren](https://learn.microsoft.com/en-us/azure/app-service/configure-common)
-- [Ausgehende IP-Adressen von App Service ermitteln](https://learn.microsoft.com/en-us/azure/app-service/overview-inbound-outbound-ips)
-
-## Kostenlose Render-Demo bereitstellen
-
-Erstelle in Render einen Web Service aus diesem öffentlichen Repository. Wähle Docker als Laufzeit und **Free** als Instanztyp. Setze in der Dienstumgebung `Demo__UseSqlite=true`. Der Container lauscht auf Port 10000. Alle Besucher teilen sich dieselben Demo-Daten. Bei einem Neustart oder einer erneuten Bereitstellung können die Daten verloren gehen. Verwende ausschließlich fiktive Tickets.
